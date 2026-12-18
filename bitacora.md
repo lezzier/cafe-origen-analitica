@@ -330,3 +330,8 @@ La tabla cuenta el espacio nuevo respecto a la entrada, incluido el resultado cu
 ### Decisión para el motor
 
 La cadena se lee por etapas y permite identificar con facilidad dónde normalizo, filtro, calculo y sumo. Elegí `salesByCityOnePass` como implementación de `salesByCity` porque el servidor tiene memoria limitada. El ciclo mantiene juntas la condición y la suma, recorre las ventas una vez y usa espacio adicional constante. La cadena sigue disponible para la comparación del reto.
+
+## Reto 8 — Informe de rendimiento v0.2
+
+Registré en [RENDIMIENTO.md](./RENDIMIENTO.md) la clasificación de tiempo y espacio, las mediciones con 10.000 ventas y la proyección para 1.000.000. Contrasté los conteos del Reto 5, el diagnóstico de clientes recurrentes del Reto 6 y la comparación de recorridos del Reto 7. Los clientes recurrentes quedaron como la prioridad de optimización porque la función compara pares de ventas y vuelve a buscar cada coincidencia en la lista acumulada.
+
