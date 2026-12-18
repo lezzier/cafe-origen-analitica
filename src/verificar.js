@@ -7,7 +7,10 @@ const {
     salesByCityM,
     salesByCityChain,
     salesByCityOnePass,
-    topProductsByValue
+    topProductsByValue,
+    returningCustomers,
+    returningCustomersSet,
+    returningCustomersMap
 } = require('./analitica');
 
 function compareTotal(sales) {
@@ -57,6 +60,24 @@ if (require.main === module) {
         'Total por ciudad con 10.000 ventas (cadena y una pasada):',
         chainTotal === onePassTotal ? 'OK' : 'DIFERENTE'
     );
+
+    for (const [label, sample] of [
+        ['Muestra del Día 1', sales],
+        ['5.000 ventas generadas', generateSales(5000)]
+    ]) {
+        const original = returningCustomers(sample).sort();
+        const withSet = returningCustomersSet(sample).sort();
+        const withMap = returningCustomersMap(sample).sort();
+        const uniqueCount = new Set(original).size;
+        const sameCustomers = original.length === uniqueCount &&
+            withSet.length === uniqueCount &&
+            withMap.length === uniqueCount &&
+            original.every((customer, index) =>
+                customer === withSet[index] && customer === withMap[index]
+            );
+
+        console.log(`Clientes recurrentes (${label}):`, sameCustomers ? 'OK' : 'DIFERENTE');
+    }
 }
 
 module.exports = {

@@ -191,6 +191,49 @@ function returningCustomers(sales) {
     return customers;
 }
 
+function returningCustomersSet(sales) {
+    const seenCustomers = new Set();
+    const returning = new Set();
+
+    for (const sale of sales) {
+        const customer = sale.customer;
+        if (seenCustomers.has(customer)) {
+            returning.add(customer);
+        } else {
+            seenCustomers.add(customer);
+        }
+    }
+
+    return [...returning];
+}
+
+function purchasesByCustomer(sales) {
+    const purchases = new Map();
+
+    for (const sale of sales) {
+        const customer = sale.customer;
+        if (purchases.has(customer)) {
+            purchases.set(customer, purchases.get(customer) + 1);
+        } else {
+            purchases.set(customer, 1);
+        }
+    }
+
+    return purchases;
+}
+
+function returningCustomersMap(sales) {
+    const returning = [];
+
+    for (const [customer, count] of purchasesByCustomer(sales)) {
+        if (count > 1) {
+            returning.push(customer);
+        }
+    }
+
+    return returning;
+}
+
 module.exports = {
     saleValue,
     totalSold,
@@ -211,5 +254,8 @@ module.exports = {
     highestValueSaleCounted,
     totalByCityCounted,
     firstSale,
-    returningCustomers
+    returningCustomers,
+    returningCustomersSet,
+    purchasesByCustomer,
+    returningCustomersMap
 };
