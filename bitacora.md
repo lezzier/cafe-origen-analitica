@@ -208,3 +208,34 @@ Con los ciclos `for...of` pude aplicar patrones de acumulador, contador y máxim
 - **Prueba realizada.** Imprimí con `console.log` el número de registros, el divisor y el resultado de hacer la división sin la condición. Obtuve `0`, `0` y `NaN`. Con el mismo arreglo, `averageTicket` devolvió `0`.
 - **Causa.** JavaScript devuelve `NaN` al evaluar `0 / 0`.
 - **Corrección.** `averageTicket` ya devuelve `0` antes de dividir cuando el contador de ventas válidas es cero. En el reporte, el día sin ventas muestra cero registros, unidades, total vendido y ticket promedio.
+
+## Generación de ventas y medición de operaciones
+
+### Predicción antes de medir
+
+Contaré una operación cada vez que se visite una posición del arreglo y otra por cada comparación explícita sobre la venta visitada. Las operaciones internas del ciclo, las sumas y la preparación de los datos quedan fuera de este conteo.
+
+| Función | Operaciones previstas | Si el tamaño se multiplica por 10 |
+|---|---:|---|
+| `totalSoldCounted` | `n`, una visita por venta | El conteo se multiplica por 10. |
+| `highestValueSaleCounted` | `2n`, una visita y una comparación contra el máximo por venta | El conteo se multiplica por 10. |
+| `totalByCityCounted` | `2n`, una visita y una comprobación de la clave de ciudad por venta | El conteo se multiplica por 10. |
+| `firstSale` | `1`, una lectura de la primera posición | El conteo permanece igual. |
+
+### Resultados de la medición
+
+| n | Total vendido | Venta mayor | Total por ciudad | Primera venta |
+|---:|---:|---:|---:|---:|
+| 100 | 100 | 200 | 200 | 1 |
+| 1.000 | 1.000 | 2.000 | 2.000 | 1 |
+| 10.000 | 10.000 | 20.000 | 20.000 | 1 |
+| 100.000 | 100.000 | 200.000 | 200.000 | 1 |
+
+Los resultados coinciden con la predicción. Cada vez que `n` aumentó por un factor de 10, los tres primeros conteos aumentaron por el mismo factor. La primera venta requirió una lectura en los cuatro tamaños.
+
+| Función | Clasificación | Justificación |
+|---|---|---|
+| `totalSoldCounted` | O(n) | Un ciclo visita cada venta una vez. El conteo pasó de 100 a 100.000. |
+| `highestValueSaleCounted` | O(n) | Un ciclo visita cada venta y compara su valor con el máximo. El conteo pasó de 200 a 200.000. |
+| `totalByCityCounted` | O(n) | Un ciclo visita cada venta y comprueba la clave de ciudad en el objeto. El conteo pasó de 200 a 200.000. |
+| `firstSale` | O(1) | Lee directamente la posición 0. El conteo se mantuvo en 1. |

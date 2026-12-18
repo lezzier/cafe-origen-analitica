@@ -118,6 +118,53 @@ function salesByDate(sales, date) {
     return sales.filter((sale) => sale.date === date);
 }
 
+function totalSoldCounted(sales, counter) {
+    let total = 0;
+    for (const sale of sales) {
+        counter.operations++;
+        total += saleValue(sale);
+    }
+    return total;
+}
+
+function highestValueSaleCounted(sales, counter) {
+    let total = 0;
+    let sale = null;
+    for (const currentSale of sales) {
+        counter.operations++;
+        const value = saleValue(currentSale);
+
+        counter.operations++;
+        if (value > total) {
+            total = value;
+            sale = currentSale;
+        }
+    }
+    return { total, sale };
+}
+
+function totalByCityCounted(sales, counter) {
+    const totals = {};
+    for (const sale of sales) {
+        counter.operations++;
+        const city = normalized(sale.city);
+        const value = saleValue(sale);
+
+        counter.operations++;
+        if (totals[city] === undefined) {
+            totals[city] = value;
+        } else {
+            totals[city] += value;
+        }
+    }
+    return totals;
+}
+
+function firstSale(sales, counter) {
+    counter.operations++;
+    return sales[0];
+}
+
 module.exports = {
     saleValue,
     totalSold,
@@ -131,5 +178,9 @@ module.exports = {
     totalByCity,
     unitsPerProduct,
     topProductsByValue,
-    salesByDate
+    salesByDate,
+    totalSoldCounted,
+    highestValueSaleCounted,
+    totalByCityCounted,
+    firstSale
 };
