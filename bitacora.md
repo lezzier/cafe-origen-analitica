@@ -384,3 +384,49 @@ De 1.000 a 10.000 ventas, la versión original tardó unas 107 veces más y las 
 
 En las versiones nuevas, multiplicar por diez el tamaño multiplica por diez las visitas a ventas. El `Map` añade un recorrido sobre los clientes distintos, cuyo número no supera el de ventas. Los tiempos medidos varían entre ejecuciones, pero ambas versiones quedaron por debajo de un segundo en las cinco pruebas con 100.000 ventas.
 
+## Reto 10 — Combos de regalo y frecuencias
+
+### Combo de regalo
+
+El catálogo guarda una entrada por producto con su precio en pesos. En `giftComboBruteForce` comparé cada producto con los que aparecen después. El segundo índice empieza en `i + 1`, así que una entrada nunca se combina consigo misma. Si ningún par suma el valor de la tarjeta, la función devuelve `null`.
+
+En `giftCombo` consulté primero el complemento `valor - precio` en un `Map` de precios ya vistos. Solo guardé el producto actual después de mirar el mapa, así que cualquier coincidencia une dos entradas distintas. Dos productos distintos con el mismo precio sí pueden formar un combo.
+
+#### Traza para una tarjeta de 87.000 COP
+
+| Producto actual | Precio | Complemento buscado | Precios guardados antes de consultar | Resultado |
+|---|---:|---:|---|---|
+| Origen Nariño 250 g | 26.000 | 61.000 | Ninguno | Guardo 26.000. |
+| Origen Huila 500 g | 42.000 | 45.000 | 26.000 | Guardo 42.000. |
+| Origen Sierra 500 g | 45.000 | 42.000 | 26.000 y 42.000 | Encuentro Origen Huila 500 g y devuelvo el par. |
+
+Probé ambas versiones con 87.000 COP y obtuve Huila 500 g y Sierra 500 g. Con 61.000 COP obtuve Nariño 250 g y Taza de cerámica. Con 1.000 COP y con el catálogo vacío obtuve `null`. Un catálogo con una sola entrada de 42.000 COP también devuelve `null` para 84.000 COP.
+
+### Producto estrella por ciudad
+
+`starProductByCity` usa una ciudad normalizada como clave en el primer mapa. Cada ciudad tiene su propio `Map` de productos y apariciones. Cada registro suma una aparición, cualquiera que sea la cantidad de unidades de la venta. Al revisar las frecuencias, solo cambio el producto estrella cuando encuentro un conteo estrictamente mayor. En caso de empate gana el producto que apareció primero en las ventas de esa ciudad, porque el mapa conserva el orden de inserción.
+
+| Ciudad | Producto estrella en la muestra |
+|---|---|
+| Medellín | Origen Huila 500 g |
+| Bogotá | Origen Nariño 250 g |
+| Cali | Prensa francesa |
+| Pereira | Origen Huila 500 g |
+
+Con el arreglo vacío devuelve `{}`. También probé un empate donde el producto que apareció primero tenía menos unidades, y confirmé que gana por el orden de aparición.
+
+### Primer cliente único
+
+`firstUniqueCustomer` primero reutiliza `purchasesByCustomer` para contar las compras de cada cliente en un `Map`. Luego recorre las ventas en su orden original y devuelve el primer cliente cuyo conteo es uno. En la muestra devuelve `C04`. Con un arreglo vacío o con todos los clientes repetidos devuelve `null`.
+
+### Complejidad
+
+En los combos, `n` es el número de productos del catálogo. En los conteos, `n` es el número de ventas. Las complejidades de las versiones con `Map` suponen un costo constante promedio para cada consulta o actualización.
+
+| Función | Tiempo | Espacio adicional | Justificación |
+|---|---|---|---|
+| `giftComboBruteForce` | O(n²) | O(1) | En el peor caso revisa `n(n − 1) / 2` pares y guarda como máximo dos productos como resultado. |
+| `giftCombo` | O(n) | O(n) | Hace como máximo una pasada por el catálogo y guarda hasta un producto por precio. |
+| `starProductByCity` | O(n) | O(n) | Cuenta una vez cada venta y luego revisa cada par distinto de ciudad y producto una vez. Hay como máximo `n` de esos pares. |
+| `firstUniqueCustomer` | O(n) | O(n) | Cuenta las compras en un recorrido y busca al primer cliente único en otro. El mapa tiene como máximo una entrada por cliente. |
+

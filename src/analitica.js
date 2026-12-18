@@ -234,6 +234,72 @@ function returningCustomersMap(sales) {
     return returning;
 }
 
+function giftComboBruteForce(catalog, value) {
+    for (let i = 0; i < catalog.length; i++) {
+        for (let j = i + 1; j < catalog.length; j++) {
+            if (catalog[i].price + catalog[j].price === value) {
+                return [catalog[i], catalog[j]];
+            }
+        }
+    }
+
+    return null;
+}
+
+function giftCombo(catalog, value) {
+    const productsByPrice = new Map();
+
+    for (const product of catalog) {
+        const complement = value - product.price;
+        if (productsByPrice.has(complement)) {
+            return [productsByPrice.get(complement), product];
+        }
+
+        productsByPrice.set(product.price, product);
+    }
+
+    return null;
+}
+
+function starProductByCity(sales) {
+    const countsByCity = new Map();
+
+    for (const sale of sales) {
+        const city = normalized(sale.city);
+        if (!countsByCity.has(city)) {
+            countsByCity.set(city, new Map());
+        }
+
+        const counts = countsByCity.get(city);
+        counts.set(sale.product, (counts.get(sale.product) ?? 0) + 1);
+    }
+
+    const stars = {};
+    for (const [city, counts] of countsByCity) {
+        let highestCount = 0;
+        for (const [product, count] of counts) {
+            if (count > highestCount) {
+                highestCount = count;
+                stars[city] = product;
+            }
+        }
+    }
+
+    return stars;
+}
+
+function firstUniqueCustomer(sales) {
+    const purchases = purchasesByCustomer(sales);
+
+    for (const sale of sales) {
+        if (purchases.get(sale.customer) === 1) {
+            return sale.customer;
+        }
+    }
+
+    return null;
+}
+
 module.exports = {
     saleValue,
     totalSold,
@@ -257,5 +323,9 @@ module.exports = {
     returningCustomers,
     returningCustomersSet,
     purchasesByCustomer,
-    returningCustomersMap
+    returningCustomersMap,
+    giftComboBruteForce,
+    giftCombo,
+    starProductByCity,
+    firstUniqueCustomer
 };
