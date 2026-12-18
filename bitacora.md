@@ -487,3 +487,28 @@ Traza para **100.000 COP**, en miles de pesos. Precios ordenados: `18, 26, 35, 4
 | `bestWeek` | O(n) | O(1) | Suma los primeros `k` días y luego actualiza el total en tiempo constante por desplazamiento. |
 | `closestPair` | O(n log n) | O(n) | Hace una copia del catálogo, la ordena con un comparador numérico y mueve los punteros en O(n). Predomina el ordenamiento. |
 
+
+## Reto 12 — Cierre del motor Café Origen v1.0
+
+| MiniReto | Qué construí y cómo lo resolví |
+|---|---|
+| 1. Datos y exploración | Representé las ventas como objetos, exploré la muestra y registré los campos y las variantes de ciudad. |
+| 2. Indicadores con ciclos | Usé contadores, acumuladores y un máximo para calcular los indicadores. Evité dividir por cero en el ticket promedio. |
+| 3. Métodos y rankings | Comparé las versiones manuales con `map`, `filter` y `reduce`. Agrupé por ciudad o producto y ordené una lista nueva para conservar el orden de las ventas. |
+| 4. Reporte v0.1 | Integré los indicadores en consola. Aislé las entradas que duplicaban Bogotá y producían un ticket inválido, y comprobé la normalización y el caso vacío. |
+| 5. Generación y conteo | Construí un generador y conté visitas y comparaciones. Comparé mis predicciones con distintos tamaños de entrada. |
+| 6. Clientes recurrentes | Dibujé una traza, conté los pares y medí tiempos. Identifiqué que el ciclo anidado y las búsquedas con `includes` repetían el trabajo. |
+| 7. Tiempo y espacio | Comparé la cadena de métodos con una pasada sobre el mismo historial. Elegí la pasada única para el motor porque conserva el resultado y evita los arreglos intermedios. |
+| 8. Informe v0.2 | Clasifiqué las funciones por tiempo y espacio, extrapolé a un millón de ventas y prioricé la optimización de clientes recurrentes con base en las mediciones. |
+| 9. Recurrentes con Set y Map | Guardé clientes vistos o conteos por cliente para evitar comparar pares. Ordené las salidas para comprobar que coincidían con la versión original. |
+| 10. Complementos y frecuencias | Partí de fuerza bruta para el combo y pasé a buscar el complemento en un mapa. Usé conteos por ciudad y producto, y dos pasadas para encontrar el primer cliente único. |
+| 11. Ventana y dos punteros | Reutilicé la suma de la ventana al moverla un día. Ordené una copia del catálogo y moví los punteros para acercarme al presupuesto. Comparé ambos métodos de semana con fuerza bruta. |
+| 12. Reporte v1.0 | Integré los análisis optimizados, añadí la opción de generar ventas desde la consola y comparé el reporte completo con el de la v0.1 usando la misma entrada. |
+
+### Verificación final
+
+En un clon local temporal de la rama del Reto 11, apliqué los archivos de la v1.0 para probarlos en una carpeta independiente. Ejecuté el reporte con la muestra del Día 1 y con 100.000 ventas generadas. La muestra mostró C04 como cliente para cupón y explicó que el intervalo abarca menos de siete días. El historial generado mostró todas las secciones, calculó la mejor semana y terminó en 654,078 ms en la prueba registrada. También verifiqué los indicadores y el mensaje de uso al pasar un argumento inválido.
+
+Tras incorporar el Reto 11 en `main`, repetí las comprobaciones en el proyecto. El verificador mostró siete resultados `OK` y el reporte con 100.000 ventas terminó en 813,9 ms.
+
+La comparación con la v0.1 está en [RENDIMIENTO.md](./RENDIMIENTO.md). El reporte completo de la v1.0 ejecuta más análisis. La mejora de la consulta de clientes recurrentes se comprobó aparte al medir la misma tarea con ambas implementaciones.

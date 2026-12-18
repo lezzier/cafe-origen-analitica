@@ -1,14 +1,14 @@
-# Rendimiento del motor Café Origen v0.2
+# Rendimiento del motor Café Origen v1.0
 
-`returningCustomers` es la prioridad de optimización. Con 10.000 ventas tardó una mediana de 1.005,257 ms, mientras que el total de una ciudad en una pasada tardó 5,229 ms con la misma entrada. Las dos versiones de total por ciudad devolvieron el mismo monto para Bogotá.
+La v1.0 incorpora la búsqueda de clientes recurrentes con `Set`. En el Reto 9, pasó de una mediana de 1.125 ms con la versión original a 2,989 ms con `Set` para 10.000 ventas. Las dos versiones devolvieron los mismos identificadores en las comprobaciones del reto.
 
 ## Funciones del motor
 
 `n` es el número de ventas, `m` las ventas de la ciudad consultada, `d` las ventas de la fecha, `c` las ciudades distintas, `p` los productos distintos, `r` los clientes recurrentes y `l` la longitud del texto que se normaliza. El espacio incluye las colecciones nuevas, incluso cuando se devuelven. Las complejidades respecto de `n` suponen nombres de longitud acotada. Para el ranking se usa el costo de ordenamiento por comparación de Node.js.
 
-Las mediciones se hicieron en Node.js v26.12.0, Linux x64. Se generó un historial de 10.000 ventas con cuatro ciudades y cinco productos. Bogotá tuvo 2.483 registros y el 1 de septiembre tuvo 334. El historial se reutilizó en todas las llamadas, salvo cuando se midió el generador. Tras un calentamiento, se midieron cinco lotes por caso con `performance.now()` y se tomó la mediana del tiempo por llamada. Los lotes fueron de 200.000 llamadas para las funciones constantes, una para clientes recurrentes y de 15 a 50 para las demás. Los tiempos excluyen la salida de consola. Los conteos instrumentados siguen la regla del Reto 5, que cuenta una visita y cada comparación explícita sobre una venta.
+Las mediciones históricas de la v0.2 se hicieron en Node.js v26.12.0, Linux x64, con un historial de 10.000 ventas, cuatro ciudades y cinco productos. Bogotá tuvo 2.483 registros y el 1 de septiembre tuvo 334. Tras un calentamiento, se tomó la mediana del tiempo por llamada de cinco lotes con `performance.now()`. Los tiempos excluyen la salida de consola. Los conteos instrumentados siguen la regla del Reto 5, que cuenta una visita y cada comparación explícita sobre una venta. Las filas añadidas para la v1.0 indican el tamaño y la evidencia disponible para cada función.
 
-| Función | Qué hace | Tiempo | Espacio adicional | Justificación en el código | Medición con 10.000 ventas |
+| Función | Qué hace | Tiempo | Espacio adicional | Justificación en el código | Evidencia |
 |---|---|---|---|---|---:|
 | `saleValue` | Calcula el valor de una venta. | O(1) | O(1) | Multiplica cantidad por precio. | 0,000011 ms |
 | `normalized` | Normaliza un nombre. | O(l) | O(l) | Recorta, convierte a minúsculas, descompone caracteres y quita tildes con un número fijo de operaciones sobre la cadena. | 10.001 llamadas dentro de `salesByCityOnePass`: una para la búsqueda y una por venta. |
@@ -32,6 +32,33 @@ Las mediciones se hicieron en Node.js v26.12.0, Linux x64. Se generó un histori
 | `firstSale` | Lee la primera posición. | O(1) | O(1) | Accede al índice 0 y actualiza el contador una vez. | 1 operación en el Reto 5 y 0,000015 ms |
 | `returningCustomers` | Identifica clientes con compras repetidas. | O(n³) en el peor caso | O(r) | Compara `n(n − 1)/2` pares. Ante cada coincidencia, `includes` puede recorrer una lista de hasta O(n) clientes. | 49.995.000 comparaciones entre ventas, más búsquedas, y 1.005,257046 ms |
 | `generateSales` | Construye un historial de ventas. | O(n) | O(n) | Ejecuta un ciclo que añade un objeto por iteración. | 2,750185 ms para generar 10.000 ventas |
+| `returningCustomersSet` | Encuentra clientes recurrentes con dos conjuntos. | O(n) esperado | O(u) | Consulta e inserta identificadores en conjuntos y devuelve hasta un identificador por cliente distinto. | 2,989 ms con 10.000 ventas y 31,230 ms con 100.000 en el Reto 9. |
+| `purchasesByCustomer` | Cuenta las compras por cliente. | O(n) esperado | O(u) | Hace una actualización de frecuencia por venta y guarda un conteo por cliente distinto. | 10.000 actualizaciones para 10.000 ventas. |
+| `returningCustomersMap` | Selecciona clientes con más de una compra. | O(n) esperado | O(u) | Construye el mapa y recorre sus `u` entradas. | 1,857 ms con 10.000 ventas y 32,656 ms con 100.000 en el Reto 9. |
+| `giftComboBruteForce` | Busca el valor exacto entre todos los pares de productos. | O(q²) | O(1) | Prueba hasta `q(q − 1) / 2` pares. | Hasta 28 pares con el catálogo de ocho productos. |
+| `giftCombo` | Encuentra dos productos para un valor exacto. | O(q) esperado | O(q) | Consulta el complemento una vez por producto y guarda precios vistos. | Encuentra el combo de 87.000 COP en la tercera visita. |
+| `starProductByCity` | Identifica el producto con más apariciones por ciudad. | O(n) esperado | O(g) | Actualiza un mapa por ciudad y recorre una vez los `g` pares distintos de ciudad y producto. | Una actualización por venta y una revisión por par distinto. |
+| `firstUniqueCustomer` | Selecciona el primer cliente con una sola compra. | O(n) esperado | O(u) | Cuenta compras con un mapa y recorre las ventas en su orden original hasta encontrar un conteo de uno. | Devolvió `C04` con la muestra del Día 1. |
+| `bestWeekBruteForce` | Suma desde cero cada bloque de `k` días. | O((D − k + 1)k) | O(1) | Vuelve a sumar `k` montos por cada inicio válido entre los `D` días. | 1,519101 ms con 100.000 días y `k = 7` en el Reto 11. |
+| `bestWeek` | Busca la mejor ventana de `k` días. | O(D) | O(1) | Suma la primera ventana y actualiza el monto con una resta y una suma por desplazamiento. | 0,393878 ms con 100.000 días y `k = 7` en el Reto 11. |
+| `closestPair` | Busca el mejor par que cabe en el presupuesto. | O(q log q) | O(q) | Ordena una copia de los `q` productos y mueve los punteros hasta encontrarse. | Con ocho productos y 100.000 COP evalúa siete pares después de ordenar. |
+
+En las filas nuevas, `u` es el número de clientes distintos, `q` el tamaño del catálogo, `g` el número de pares distintos de ciudad y producto y `D` los días calendario del intervalo. Las operaciones de `Map` y `Set` se analizan con costo constante promedio.
+
+El reporte v1.0 usa `returningCustomersSet`, `giftCombo` y `bestWeek`. Agrupar los montos diarios y rellenar fechas intermedias cuesta O(n + D) en tiempo y O(D) en espacio. El ranking y el par de presupuesto ordenan productos, con costo O(p log p) y O(q log q), respectivamente. Las versiones de fuerza bruta quedan disponibles para las comparaciones de los minirretos.
+
+## Comparación del reporte completo v0.1 y v1.0
+
+Usé el código publicado de la v0.1 del commit `c2c3dfd` y una copia de la v1.0 montada sobre el commit del Reto 11. Para cada tamaño generé un solo historial y lo coloqué en el módulo de datos de ambas copias, ya que la v0.1 carga sus ventas desde ese archivo. Alterné cinco ejecuciones de cada versión en procesos independientes de Node.js v26.12.0 y tomé la mediana. Los tiempos incluyen el arranque, la lectura de datos y la generación de la salida de consola. La preparación del historial quedó fuera de esta comparación.
+
+| Ventas | v0.1 | v1.0 |
+|---:|---:|---:|
+| 10.000 | 221,756 ms | 252,994 ms |
+| 100.000 | 1.365,596 ms | 1.834,234 ms |
+
+El reporte v1.0 tarda más en estas pruebas porque incluye análisis que la v0.1 todavía no hacía. La mejora de rendimiento se aprecia al comparar la misma consulta de clientes recurrentes. En el Reto 9 pasó de 1.125 ms a 2,989 ms con 10.000 ventas al usar `Set`. La v0.1 original no incluía esta consulta.
+
+También ejecuté `node src/reporte.js 100000` en la copia de la v1.0 con el generador activo. Esa corrida completa, con generación de ventas incluida, mostró todas las secciones y tardó **654,078 ms**, por debajo del límite de cinco segundos. Este comando genera las ventas en memoria y tiene un costo de carga distinto al de la comparación con los historiales guardados en archivos.
 
 ## Proyección
 
