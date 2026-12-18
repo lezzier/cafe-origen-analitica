@@ -114,6 +114,10 @@ function topProductsByValue(sales, k) {
     return organizedProduct.slice(0, k);
 };
 
+function salesByDate(sales, date) {
+    return sales.filter((sale) => sale.date === date);
+}
+
 module.exports = {
     saleValue,
     totalSold,
@@ -126,5 +130,6 @@ module.exports = {
     salesByCityM,
     totalByCity,
     unitsPerProduct,
-    topProductsByValue
+    topProductsByValue,
+    salesByDate
 };

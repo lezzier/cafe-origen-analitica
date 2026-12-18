@@ -188,3 +188,23 @@ Con los ciclos `for...of` pude aplicar patrones de acumulador, contador y máxim
 | `totalByCity` | Recorro todas las ventas con `reduce()`. | Incluyo todas las ventas. | Normalizo la ciudad y calculo el monto de cada venta. | Sumo el dinero vendido en cada ciudad. | Uso la ciudad normalizada como clave. Por ejemplo, `"Bogotá"` y `"Bogotá "` quedan en `bogota`. |
 | `unitsPerProduct` | Recorro todas las ventas con `reduce()`. | Incluyo todas las ventas. | De cada venta tomo el nombre del producto y su cantidad. | Sumo las unidades de cada producto. | Uso el nombre del producto como clave del objeto. |
 | `topProductsByValue` | Recorro las ventas para calcular los totales y luego ordeno los pares de producto y monto. | Después de ordenar, selecciono los primeros `k` con `slice()`. | Con `Object.entries()` convierto el objeto de totales en un arreglo de pares. | Sumo el dinero generado por cada producto. | Uso el nombre normalizado del producto como clave y ordeno los grupos de mayor a menor monto. |
+
+## Reto 4 — Registro de depuración
+
+### Bogotá aparece dos veces
+
+- **Síntoma.** La agrupación muestra dos filas que corresponden a Bogotá.
+- **Entrada que lo produce.** Dos ventas de 26.000 COP, una con la ciudad `"Bogotá"` y otra con `"Bogotá "`.
+- **Hipótesis.** Si se usa la ciudad tal como viene, el espacio final genera una clave distinta.
+- **Prueba realizada.** Agrupé las dos ventas con sus claves originales e imprimí las claves con `console.log`. Aparecieron `"Bogotá"` y `"Bogotá "`. Luego pasé la misma entrada a `totalByCity` y obtuve `{ bogota: 52000 }`.
+- **Causa.** La agrupación sin normalización trata ambas cadenas como claves distintas.
+- **Corrección.** `totalByCity` ya normaliza la ciudad antes de usarla como clave. `trim()` elimina el espacio final. Con la muestra completa, el reporte muestra cuatro grupos y Bogotá aparece una vez.
+
+### El ticket promedio da NaN en un día sin ventas
+
+- **Síntoma.** El ticket promedio muestra `NaN` al consultar un día sin ventas.
+- **Entrada que lo produce.** El día `2026-09-07`. `salesByDate` devuelve un arreglo vacío para esa fecha.
+- **Hipótesis.** El cálculo intenta dividir un total de cero por un contador de cero ventas válidas.
+- **Prueba realizada.** Imprimí con `console.log` el número de registros, el divisor y el resultado de hacer la división sin la condición. Obtuve `0`, `0` y `NaN`. Con el mismo arreglo, `averageTicket` devolvió `0`.
+- **Causa.** JavaScript devuelve `NaN` al evaluar `0 / 0`.
+- **Corrección.** `averageTicket` ya devuelve `0` antes de dividir cuando el contador de ventas válidas es cero. En el reporte, el día sin ventas muestra cero registros, unidades, total vendido y ticket promedio.
