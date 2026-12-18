@@ -430,3 +430,60 @@ En los combos, `n` es el número de productos del catálogo. En los conteos, `n`
 | `starProductByCity` | O(n) | O(n) | Cuenta una vez cada venta y luego revisa cada par distinto de ciudad y producto una vez. Hay como máximo `n` de esos pares. |
 | `firstUniqueCustomer` | O(n) | O(n) | Cuenta las compras en un recorrido y busca al primer cliente único en otro. El mapa tiene como máximo una entrada por cliente. |
 
+## Reto 11 — Ventana deslizante y dos punteros
+
+### Mejor semana de ventas
+
+`bestWeekBruteForce` suma cada ventana de `k` días desde cero. `bestWeek` suma la primera y actualiza el total al avanzar un día. Resta el monto que sale y suma el que entra. Ambas devuelven el total y el día inicial, numerado desde 1. Si dos ventanas tienen el mismo total, conservan la primera. Si `k` supera la cantidad de días, devuelven `null`.
+
+Las tres primeras ventanas de septiembre, en miles de pesos:
+
+```text
+Día     1   2   3   4   5   6   7   8   9
+        ┌─────────────────────────┐
+1–7     320 410 280 390 510 620 700          = 3.230
+2–8         410 280 390 510 620 700 300      = 3.210
+3–9             280 390 510 620 700 300 290  = 3.090
+```
+
+La segunda ventana da `3230 - 320 + 300 = 3210`. La tercera da `3210 - 410 + 290 = 3090`.
+
+Con `k = 7`, las dos funciones encontraron el mismo resultado en ambos conjuntos. En septiembre, la mejor semana fue **del día 24 al 30**, con **3.670.000 COP**. En los 100.000 días generados al azar, la semana de mayor total empezó en el día 93.608 y sumó 4.782 miles de pesos en esa ejecución.
+
+Medí ambos algoritmos con el mismo arreglo por tamaño, después de un calentamiento. Hice cinco lotes con `performance.now()` y tomé la mediana del tiempo por llamada. La generación de datos quedó fuera de la medición.
+
+| Entrada | Fuerza bruta | Ventana deslizante |
+|---|---:|---:|
+| Septiembre, 30 días | 0,000400 ms | 0,000133 ms |
+| 100.000 días generados | 1,519101 ms | 0,393878 ms |
+
+### Par más cercano al presupuesto
+
+`closestPair` ordena una copia del catálogo por precio y arranca con un puntero en cada extremo. Si la suma excede el presupuesto, reduzco el precio del extremo derecho. Aumentar el de la izquierda solo subiría la suma. Si la suma cabe, la guardo cuando mejora la anterior y avanzo la izquierda. Con el mismo precio de la izquierda, mover la derecha hacia abajo solo generaría sumas menores.
+
+Traza para **100.000 COP**, en miles de pesos. Precios ordenados: `18, 26, 35, 42, 45, 79, 95, 120`.
+
+| Izquierda | Derecha | Suma | Decisión |
+|---:|---:|---:|---|
+| 18 | 120 | 138 | Supera el presupuesto. Bajo la derecha a 95. |
+| 18 | 95 | 113 | Supera el presupuesto. Bajo la derecha a 79. |
+| 18 | 79 | 97 | Cabe. Guardo 97 y subo la izquierda a 26. |
+| 26 | 79 | 105 | Supera el presupuesto. Bajo la derecha a 45. |
+| 26 | 45 | 71 | Cabe y queda por debajo de 97. Subo la izquierda a 35. |
+| 35 | 45 | 80 | Cabe y queda por debajo de 97. Subo la izquierda a 42. |
+| 42 | 45 | 87 | Cabe y queda por debajo de 97. Subo la izquierda a 45 y los punteros se encuentran. |
+
+| Presupuesto | Resultado |
+|---:|---|
+| 100.000 COP | Filtros de papel x100 y Origen Huila 1 kg, por 97.000 COP. |
+| 140.000 COP | Origen Sierra 500 g y Prensa francesa, por 140.000 COP. |
+| 40.000 COP | `null`. Los dos productos más baratos suman 44.000 COP. |
+
+### Complejidad
+
+| Función | Tiempo | Espacio adicional | Justificación |
+|---|---|---|---|
+| `bestWeekBruteForce` | O((n − k + 1)k), acotado por O(nk) | O(1) | Suma `k` montos para cada uno de los `n − k + 1` bloques. Si `k = 7` se mantiene fijo, el tiempo crece linealmente con los días. |
+| `bestWeek` | O(n) | O(1) | Suma los primeros `k` días y luego actualiza el total en tiempo constante por desplazamiento. |
+| `closestPair` | O(n log n) | O(n) | Hace una copia del catálogo, la ordena con un comparador numérico y mueve los punteros en O(n). Predomina el ordenamiento. |
+
