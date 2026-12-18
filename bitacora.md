@@ -239,3 +239,56 @@ Los resultados coinciden con la predicción. Cada vez que `n` aumentó por un fa
 | `highestValueSaleCounted` | O(n) | Un ciclo visita cada venta y compara su valor con el máximo. El conteo pasó de 200 a 200.000. |
 | `totalByCityCounted` | O(n) | Un ciclo visita cada venta y comprueba la clave de ciudad en el objeto. El conteo pasó de 200 a 200.000. |
 | `firstSale` | O(1) | Lee directamente la posición 0. El conteo se mantuvo en 1. |
+
+## Reto 6 — Diagnóstico de clientes recurrentes
+
+### Verificación con las ventas del Día 1
+
+`returningCustomers` devolvió `['C01', 'C02', 'C03']` con los 12 registros originales. Cada código aparece una sola vez en el resultado.
+
+### Traza con cinco ventas
+
+Usé cinco ventas con estos clientes en orden: `C01, C02, C01, C03, C02`. Numeré las posiciones desde 1 para leer la tabla.
+
+| Venta de partida | Ventas siguientes comparadas | Comparaciones entre clientes | Coincidencia |
+|---|---|---:|---|
+| 1 (C01) | 2, 3, 4, 5 | 4 | Venta 3. Agrego C01. |
+| 2 (C02) | 3, 4, 5 | 3 | Venta 5. Agrego C02. |
+| 3 (C01) | 4, 5 | 2 | Ninguna. |
+| 4 (C03) | 5 | 1 | Ninguna. |
+| 5 (C02) | Ninguna | 0 | Ninguna. |
+
+El resultado es `['C01', 'C02']`. Hice **10 comparaciones entre clientes** y dos llamadas adicionales a `includes`, una por coincidencia. En general, el ciclo interno comienza en `i + 1`, así que cada par de ventas se compara una vez. La suma `(n - 1) + (n - 2) + … + 1` da **`n(n - 1) / 2`** comparaciones entre clientes, un crecimiento cuadrático.
+
+### Medición de tiempos
+
+Usé `generateSales` del Reto 5 para preparar un arreglo por tamaño. Hice dos llamadas de calentamiento y cinco mediciones por tamaño con `console.time` y `console.timeEnd`. La tabla muestra la mediana de las cinco mediciones. Medí solo la función de clientes recurrentes y dejé la generación de datos fuera del intervalo.
+
+| Ventas | Comparaciones entre clientes | Mediana | Factor frente al tamaño anterior |
+|---:|---:|---:|---:|
+| 1.000 | 499.500 | 12,386 ms | — |
+| 2.000 | 1.999.000 | 46,279 ms | 3,74× |
+| 4.000 | 7.998.000 | 164,352 ms | 3,55× |
+| 8.000 | 31.996.000 | 715,602 ms | 4,35× |
+| 16.000 | 127.992.000 | 3.600 ms | 5,03× |
+
+Al duplicar la entrada, las comparaciones entre clientes casi se cuadruplican. Los tiempos medidos aumentaron entre 3,55 y 5,03 veces por duplicación, alrededor de 4 veces. Los ciclos explican la tendencia cuadrática, aunque el tiempo de cada ejecución también depende de las búsquedas adicionales y del entorno.
+
+### Estimaciones para historiales más grandes
+
+Tomé la mediana de 16.000 ventas, **3,600 segundos**, como referencia. Para estimar el tiempo usé el crecimiento de los pares, aproximado por `3,600 × (n / 16.000)²`, en segundos.
+
+| Ventas | Cálculo | Tiempo estimado |
+|---:|---|---:|
+| 100.000 | `3,600 × (100.000 / 16.000)²` | 140,625 s, aproximadamente 2 min 21 s |
+| 1.000.000 | `3,600 × (1.000.000 / 16.000)²` | 14.062,5 s, aproximadamente 3 h 54 min |
+
+La estimación de 100.000 supera los dos minutos, así que esa ejecución quedó fuera de la prueba. Estas proyecciones usan el crecimiento cuadrático de los pares. Un historial con muchas repeticiones de ciertos clientes puede tardar más por el costo de `includes`.
+
+### Costo oculto de `includes`
+
+Cada vez que dos ventas coinciden, `includes` busca al cliente en el arreglo de recurrentes. Una búsqueda puede recorrer hasta O(n) nombres. En el peor caso se pueden combinar O(n²) pares coincidentes con búsquedas de O(n). Por ejemplo, la primera mitad del historial puede contener muchos clientes que compraron dos veces, y la segunda mitad puede contener ventas de un solo cliente nuevo. Cuando se comparan las ventas de ese último cliente, su nombre queda al final de una lista larga y cada búsqueda vuelve a atravesarla. Por eso el peor caso de la función completa puede llegar a **O(n³)**.
+
+### Conclusión para la gerente
+
+Con pocas ventas, el reporte responde rápido. Con un historial grande, compara cada compra con todas las que siguen. Cuando el historial se duplica, hay cerca de cuatro veces más comparaciones. Además, una coincidencia obliga a buscar el cliente en la lista de recurrentes antes de agregarlo. Eso explica por qué el reporte puede tardar varios minutos con el historial anual.

@@ -165,6 +165,21 @@ function firstSale(sales, counter) {
     return sales[0];
 }
 
+function returningCustomers(sales) {
+    const customers = [];
+
+    for (let i = 0; i < sales.length; i++) {
+        for (let j = i + 1; j < sales.length; j++) {
+            const customer = sales[i].customer;
+            if (customer === sales[j].customer && !customers.includes(customer)) {
+                customers.push(customer);
+            }
+        }
+    }
+
+    return customers;
+}
+
 module.exports = {
     saleValue,
     totalSold,
@@ -182,5 +197,6 @@ module.exports = {
     totalSoldCounted,
     highestValueSaleCounted,
     totalByCityCounted,
-    firstSale
+    firstSale,
+    returningCustomers
 };
