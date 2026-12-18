@@ -177,3 +177,14 @@ Conservé los nombres de las funciones en inglés. Los nombres del enunciado, en
 ## Conclusión
 
 Con los ciclos `for...of` pude aplicar patrones de acumulador, contador y máximo. La revisión muestra por qué es importante mirar la calidad de los datos antes de calcular: una ciudad escrita de otra manera puede separarse incorrectamente, una cantidad cero afecta el número de ventas válidas, y un cliente repetido no significa necesariamente un registro duplicado. También aprendí que una función debe definir qué devuelve cuando no recibe registros, para no producir errores como `NaN`.
+
+## Reto 3 — Las cinco preguntas sobre colecciones
+
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+|---|---|---|---|---|---|
+| `totalSoldM` | Primero recorro las ventas con `map()` y después sus montos con `reduce()`. | Incluyo todas las ventas. | Convierto cada venta en su monto con `saleValue`. | Sumo los montos desde `0`. | Obtengo un solo total general. |
+| `unitsSoldM` | Recorro las ventas con `reduce()`. | Incluyo todas las ventas. | De cada venta tomo su cantidad. | Sumo las unidades desde `0`. | Obtengo un solo total de unidades. |
+| `salesByCityM` | Recorro las ventas con `filter()` y paso las seleccionadas a `totalSoldM`. | Conservo las ventas de la ciudad buscada. | Normalizo los nombres de ciudad para compararlos. Las ventas seleccionadas se convierten en montos. | Sumo el monto de las ventas seleccionadas. | Obtengo un total para la ciudad solicitada. |
+| `totalByCity` | Recorro todas las ventas con `reduce()`. | Incluyo todas las ventas. | Normalizo la ciudad y calculo el monto de cada venta. | Sumo el dinero vendido en cada ciudad. | Uso la ciudad normalizada como clave. Por ejemplo, `"Bogotá"` y `"Bogotá "` quedan en `bogota`. |
+| `unitsPerProduct` | Recorro todas las ventas con `reduce()`. | Incluyo todas las ventas. | De cada venta tomo el nombre del producto y su cantidad. | Sumo las unidades de cada producto. | Uso el nombre del producto como clave del objeto. |
+| `topProductsByValue` | Recorro las ventas para calcular los totales y luego ordeno los pares de producto y monto. | Después de ordenar, selecciono los primeros `k` con `slice()`. | Con `Object.entries()` convierto el objeto de totales en un arreglo de pares. | Sumo el dinero generado por cada producto. | Uso el nombre normalizado del producto como clave y ordeno los grupos de mayor a menor monto. |

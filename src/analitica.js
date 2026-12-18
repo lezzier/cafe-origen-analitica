@@ -4,18 +4,20 @@ function saleValue(sale) {
     return total;
 };
 
-function totalSold(sales) {  
-    let total = 0; 
-    for (const currentSale of sales){
+function normalized(word) { return word.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") };
+
+function totalSold(sales) {
+    let total = 0;
+    for (const currentSale of sales) {
         total += saleValue(currentSale);
     }
-    return total;    
+    return total;
 };
 
 function unitsSold(sales) {
     let totalUnits = 0;
-    for (const currentSale of sales){
-        totalUnits += currentSale.quantity
+    for (const currentSale of sales) {
+        totalUnits += currentSale.quantity;
     }
     return totalUnits;
 };
@@ -23,43 +25,106 @@ function unitsSold(sales) {
 function highestValueSale(sales) {
     let total = 0;
     let sale = null;
-    for (const currentSale of sales){
-        if (saleValue(currentSale) > total){
+    for (const currentSale of sales) {
+        if (saleValue(currentSale) > total) {
             total = saleValue(currentSale);
             sale = currentSale;
         }
     }
-    return {total, sale};
+    return { total, sale };
 };
 
 function averageTicket(sales) {
     let count = 0;
-    for (const currentSale of sales){
-        if (currentSale.quantity > 0){
+    for (const currentSale of sales) {
+        if (currentSale.quantity > 0) {
             count++;
         }
     }
-    if (count == 0) {return 0};
+    if (count == 0) { return 0 };
     let average = totalSold(sales) / count;
     return Math.floor(average);
 };
 
 function salesByCity(sales, city) {
-    let normalizedCity = city.trim().toLowerCase();
     let total = 0;
-    for(const currentSale of sales){
-        if (currentSale.city.trim().toLowerCase() === normalizedCity){ 
+    for (const currentSale of sales) {
+        if (normalized(currentSale.city) === normalized(city)) {
             total += saleValue(currentSale);
         }
     }
     return total;
 };
 
+function totalSoldM(sales) {
+    const amounts = sales.map(saleValue);
+    const total = amounts.reduce((acc, amount) => {
+        return acc + amount;
+    }, 0);
+    return total;
+};
+
+function unitsSoldM(sales) {
+    const total = sales.reduce((acc, currentSale) => {
+        return acc + currentSale.quantity;
+    }, 0);
+    return total;
+};
+
+function salesByCityM(sales, city) {
+    const targetCity = normalized(city);
+    const citySales = sales.filter((sale) => normalized(sale.city) === targetCity);
+    return totalSoldM(citySales);
+};
+
+function totalByCity(sales) {
+    const total = sales.reduce((acc, currentSale) => {
+        const city = normalized(currentSale.city);
+        if (acc[city] === undefined) { acc[city] = saleValue(currentSale) }
+        else { acc[city] += saleValue(currentSale) };
+        return acc;
+    }, {});
+    return total;
+};
+
+function unitsPerProduct(sales) {
+    const total = sales.reduce((acc, currentSale) => {
+        let currentProduct = currentSale.product;
+        if (acc[currentProduct] === undefined) {
+            acc[currentProduct] = currentSale.quantity;
+        }
+        else { acc[currentProduct] += currentSale.quantity };
+        return acc;
+    }, {});
+
+    return total;
+};
+
+function topProductsByValue(sales, k) {
+    const total = sales.reduce((acc, currentsale) => {
+        const product = normalized(currentsale.product);
+        if (acc[product] === undefined) { acc[product] = saleValue(currentsale) }
+        else { acc[product] += saleValue(currentsale) };
+        return acc;
+    }, {});
+
+    const productsInArray = Object.entries(total);
+    const organizedProduct = productsInArray.sort((a, b) => b[1] - a[1]);
+
+    return organizedProduct.slice(0, k);
+};
+
 module.exports = {
-saleValue,
-totalSold, 
-unitsSold, 
-highestValueSale, 
-averageTicket, 
-salesByCity
+    saleValue,
+    totalSold,
+    unitsSold,
+    highestValueSale,
+    averageTicket,
+    salesByCity,
+    totalSoldM,
+    unitsSoldM,
+    salesByCityM,
+    totalByCity,
+    unitsPerProduct,
+    topProductsByValue
 };

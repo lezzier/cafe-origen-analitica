@@ -1,40 +1,64 @@
-const { sales } = require ('./datos');
+const { sales } = require('./datos');
 const {
-saleValue, 
-totalSold, 
-unitsSold, 
-highestValueSale, 
-averageTicket, 
-salesByCity
-} = require ("./analitica");
+    saleValue,
+    totalSold,
+    unitsSold,
+    highestValueSale,
+    averageTicket,
+    salesByCity,
+    totalSoldM,
+    unitsSoldM,
+    salesByCityM,
+    totalByCity,
+    unitsPerProduct,
+    topProductsByValue
+} = require("./analitica");
 
-console.log('Number of records:', sales.length);
+console.log('Cantidad de registros:', sales.length);
 
-console.log('\nFirst record:');
+console.log('\nPrimer registro:');
 console.log(sales[0]);
 
-console.log('\nLast record:');
+console.log('\nÚltimo registro:');
 console.log(sales[sales.length - 1]);
 
-console.log('\nProduct in record 4:', sales[4].product);
+console.log('\nProducto en la posición 4:', sales[4].product);
 
-console.log('\nFull table:');
+console.log('\nTabla completa:');
 console.table(sales);
 
-console.table('\nSale value:');
+console.log('\nValor de la primera venta:');
 console.table(saleValue(sales[0]));
 
-console.log('\nTotal sold:');
+console.log('\nTotal vendido:');
 console.log(totalSold(sales));
 
-console.log('\nUnits sold:');
+console.log('\nUnidades vendidas:');
 console.log(unitsSold(sales));
 
-console.log('\nHighest-value sale:');
+console.log('\nVenta de mayor valor:');
 console.log(highestValueSale(sales));
 
-console.log('\nAverage ticket:');
+console.log('\nTicket promedio:');
 console.log(averageTicket(sales));
 
-console.log('\nTotal sold in Medellín:');
+console.log('\nTotal vendido en Medellín:');
 console.log(salesByCity(sales, "medellín"));
+
+console.log('\nTotal vendido con métodos de arreglo:');
+console.log(totalSoldM(sales));
+
+console.log('\nUnidades vendidas con métodos de arreglo:');
+console.log(unitsSoldM(sales));
+
+console.log('\nTotal vendido en Medellín con métodos de arreglo:');
+console.log(salesByCityM(sales, "medellín"));
+
+console.log('\nTotal vendido por ciudad:');
+console.log(totalByCity(sales));
+
+console.log('\nUnidades vendidas por producto:');
+console.log(unitsPerProduct(sales));
+
+console.log('\nLos 3 productos que más dinero generaron:');
+console.log(topProductsByValue(sales, 3));
