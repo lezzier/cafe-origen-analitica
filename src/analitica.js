@@ -46,10 +46,21 @@ function averageTicket(sales) {
     return Math.floor(average);
 };
 
-function salesByCity(sales, city) {
+function salesByCityChain(sales, city) {
+    const targetCity = normalized(city);
+
+    return sales
+        .map((sale) => ({ ...sale, city: normalized(sale.city) }))
+        .filter((sale) => sale.city === targetCity)
+        .map(saleValue)
+        .reduce((total, amount) => total + amount, 0);
+}
+
+function salesByCityOnePass(sales, city) {
+    const targetCity = normalized(city);
     let total = 0;
     for (const currentSale of sales) {
-        if (normalized(currentSale.city) === normalized(city)) {
+        if (normalized(currentSale.city) === targetCity) {
             total += saleValue(currentSale);
         }
     }
@@ -186,7 +197,9 @@ module.exports = {
     unitsSold,
     highestValueSale,
     averageTicket,
-    salesByCity,
+    salesByCity: salesByCityOnePass,
+    salesByCityChain,
+    salesByCityOnePass,
     totalSoldM,
     unitsSoldM,
     salesByCityM,

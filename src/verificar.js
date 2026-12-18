@@ -5,6 +5,8 @@ const {
     unitsSoldM,
     salesByCity,
     salesByCityM,
+    salesByCityChain,
+    salesByCityOnePass,
     topProductsByValue
 } = require('./analitica');
 
@@ -44,6 +46,17 @@ if (require.main === module) {
     console.log('Comparación de las unidades vendidas:', compareUnits(sales));
     console.log('Comparación de las ventas en Medellín:', compareTotalCity(sales, 'Medellín'));
     console.log('¿Se conservó el orden original de las ventas?', verifySalesOrder(sales));
+
+    const { generateSales } = require('./generador');
+    const generatedSales = generateSales(10000);
+    const city = ' Bogotá ';
+    const chainTotal = salesByCityChain(generatedSales, city);
+    const onePassTotal = salesByCityOnePass(generatedSales, city);
+
+    console.log(
+        'Total por ciudad con 10.000 ventas (cadena y una pasada):',
+        chainTotal === onePassTotal ? 'OK' : 'DIFERENTE'
+    );
 }
 
 module.exports = {
