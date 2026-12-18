@@ -300,6 +300,73 @@ function firstUniqueCustomer(sales) {
     return null;
 }
 
+function bestWeekBruteForce(dailySales, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dailySales.length) {
+        return null;
+    }
+
+    let bestTotal = -Infinity;
+    let startDay = 1;
+    for (let start = 0; start <= dailySales.length - k; start++) {
+        let total = 0;
+        for (let index = start; index < start + k; index++) {
+            total += dailySales[index];
+        }
+        if (total > bestTotal) {
+            bestTotal = total;
+            startDay = start + 1;
+        }
+    }
+
+    return { total: bestTotal, startDay };
+}
+
+function bestWeek(dailySales, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dailySales.length) {
+        return null;
+    }
+
+    let windowTotal = 0;
+    for (let index = 0; index < k; index++) {
+        windowTotal += dailySales[index];
+    }
+
+    let bestTotal = windowTotal;
+    let startDay = 1;
+    for (let index = k; index < dailySales.length; index++) {
+        windowTotal += dailySales[index] - dailySales[index - k];
+        if (windowTotal > bestTotal) {
+            bestTotal = windowTotal;
+            startDay = index - k + 2;
+        }
+    }
+
+    return { total: bestTotal, startDay };
+}
+
+function closestPair(catalog, budget) {
+    const sorted = [...catalog].sort((a, b) => a.price - b.price);
+    let left = 0;
+    let right = sorted.length - 1;
+    let bestPair = null;
+    let bestTotal = -Infinity;
+
+    while (left < right) {
+        const total = sorted[left].price + sorted[right].price;
+        if (total > budget) {
+            right--;
+        } else {
+            if (total > bestTotal) {
+                bestTotal = total;
+                bestPair = [sorted[left], sorted[right]];
+            }
+            left++;
+        }
+    }
+
+    return bestPair;
+}
+
 module.exports = {
     saleValue,
     totalSold,
@@ -327,5 +394,8 @@ module.exports = {
     giftComboBruteForce,
     giftCombo,
     starProductByCity,
-    firstUniqueCustomer
+    firstUniqueCustomer,
+    bestWeekBruteForce,
+    bestWeek,
+    closestPair
 };
