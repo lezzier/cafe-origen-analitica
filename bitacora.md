@@ -292,3 +292,41 @@ Cada vez que dos ventas coinciden, `includes` busca al cliente en el arreglo de 
 ### Conclusión para la gerente
 
 Con pocas ventas, el reporte responde rápido. Con un historial grande, compara cada compra con todas las que siguen. Cuando el historial se duplica, hay cerca de cuatro veces más comparaciones. Además, una coincidencia obliga a buscar el cliente en la lista de recurrentes antes de agregarlo. Eso explica por qué el reporte puede tardar varios minutos con el historial anual.
+
+## Reto 7 — Tiempo y espacio del total por ciudad
+
+### Comparación con el mismo historial
+
+Ejecuté `node src/verificar.js` y las dos versiones dieron el mismo total para Bogotá con el mismo arreglo de 10.000 ventas generado por `generateSales`. En otra ejecución de comprobación, ambas devolvieron 503.416.000 COP. El importe cambia entre historiales generados al azar.
+
+Sea `n` el número de ventas y `m` el número de ventas de la ciudad buscada.
+
+| Versión | Recorridos completos | Arreglos nuevos | Tiempo | Espacio adicional |
+|---|---|---|---|---|
+| `salesByCityChain` | Cuatro recorridos: dos sobre arreglos de `n` elementos y dos sobre arreglos de `m`. | Tres: ventas normalizadas, ventas filtradas y montos. El primer `map` también crea un objeto por venta. | O(n) | O(n) |
+| `salesByCityOnePass` | Un `for...of` sobre las `n` ventas. | Cero. | O(n) | O(1) |
+
+En la cadena, el primer `map` normaliza las `n` ventas y `filter` examina esas `n` ventas. El segundo `map` y `reduce` recorren las `m` coincidencias. El trabajo suma `2n + 2m`. Como `m` es como máximo `n`, el caso máximo queda acotado por `4n`. Al eliminar el factor constante, **O(4n) se simplifica a O(n)**. La versión de una pasada también crece linealmente, pero acumula el total mientras recorre y evita guardar las ventas intermedias.
+
+### Complejidad espacial del motor
+
+La tabla cuenta el espacio nuevo respecto a la entrada, incluido el resultado cuando se crea una colección. Supongo que la longitud de los nombres de ciudad y producto está acotada, como en la muestra. En las filas de agrupación, el número de claves puede crecer con la entrada general. Con el catálogo fijo del generador, las claves de ciudad y producto quedan acotadas.
+
+| Funciones | Espacio | Qué guardan |
+|---|---|---|
+| `saleValue`, `normalized` | O(1) respecto a `n` | Un cálculo numérico o las cadenas temporales de un solo nombre. |
+| `totalSold`, `unitsSold`, `averageTicket`, `unitsSoldM`, `totalSoldCounted` | O(1) | Un número fijo de acumuladores o contadores. |
+| `highestValueSale`, `highestValueSaleCounted`, `firstSale` | O(1) | Una referencia a una venta y, cuando corresponde, el monto máximo. |
+| `salesByCity` y `salesByCityOnePass` | O(1) | La ciudad buscada, un acumulador y el registro actual. |
+| `totalSoldM` | O(n) | El arreglo de montos producido por `map`. |
+| `salesByCityM` | O(m), hasta O(n) | Las ventas filtradas y sus montos. |
+| `salesByCityChain` | O(n) | Los tres arreglos intermedios y los objetos de venta normalizados. |
+| `totalByCity`, `totalByCityCounted` | O(c), hasta O(n) | Un total por cada una de las `c` ciudades distintas. El diccionario es el resultado. |
+| `unitsPerProduct` | O(p), hasta O(n) | Un total por cada uno de los `p` productos distintos. El diccionario es el resultado. |
+| `topProductsByValue` | O(p), hasta O(n) | El diccionario por producto y los `p` pares de `Object.entries()`. El corte devuelve hasta `k` pares de ese arreglo y no elimina el costo de guardar los `p` totales. |
+| `salesByDate` | O(d), hasta O(n) | Un arreglo con las `d` ventas de la fecha solicitada. |
+| `returningCustomers` | O(r), hasta O(n) | Un arreglo con los `r` clientes recurrentes. Los ciclos e `includes` no crean arreglos intermedios. |
+
+### Decisión para el motor
+
+La cadena se lee por etapas y permite identificar con facilidad dónde normalizo, filtro, calculo y sumo. Elegí `salesByCityOnePass` como implementación de `salesByCity` porque el servidor tiene memoria limitada. El ciclo mantiene juntas la condición y la suma, recorre las ventas una vez y usa espacio adicional constante. La cadena sigue disponible para la comparación del reto.
