@@ -335,3 +335,52 @@ La cadena se lee por etapas y permite identificar con facilidad dónde normalizo
 
 Registré en [RENDIMIENTO.md](./RENDIMIENTO.md) la clasificación de tiempo y espacio, las mediciones con 10.000 ventas y la proyección para 1.000.000. Contrasté los conteos del Reto 5, el diagnóstico de clientes recurrentes del Reto 6 y la comparación de recorridos del Reto 7. Los clientes recurrentes quedaron como la prioridad de optimización porque la función compara pares de ventas y vuelve a buscar cada coincidencia en la lista acumulada.
 
+## Reto 9 — Optimización de clientes recurrentes
+
+### 1. Entender
+
+La entrada es un arreglo de ventas. Cada venta aporta una compra al identificador que guarda en `customer`. La salida contiene una sola vez a cada cliente con más de una compra. El orden de salida puede variar. Con 100.000 ventas, las versiones optimizadas deben responder en menos de un segundo.
+
+### 2. Ejemplos y casos borde
+
+| Clientes de entrada, en orden | Recurrentes ordenados |
+|---|---|
+| Ninguno | `[]` |
+| C01 | `[]` |
+| C01, C02 | `[]` |
+| C01, C02, C02, C01, C02 | `['C01', 'C02']` |
+| Muestra del Día 1 | `['C01', 'C02', 'C03']` |
+
+El caso de varias repeticiones comprueba que C02 se devuelve una sola vez. Ese ejemplo también comprueba un caso en el que el orden puede cambiar entre implementaciones.
+
+### 3. Fuerza bruta
+
+`returningCustomers` compara cada venta con todas las posteriores, en total `n(n - 1) / 2` pares. Por eso hay un costo cuadrático incluso antes de contar `includes`. En cada coincidencia, `includes` puede recorrer una lista de hasta O(n) clientes, de modo que el peor caso completo puede ser O(n³).
+
+### 4. Optimizar
+
+En cada visita basta recordar si el cliente ya apareció o cuántas compras lleva. Con un `Set` puedo consultar si ya vi el identificador y con otro `Set` puedo guardar los recurrentes una sola vez. Con un `Map` puedo acumular el número de compras por cliente y después seleccionar los que tienen más de una.
+
+### 5. Implementar
+
+- `returningCustomersSet` recorre las ventas una vez. Usa `has` para consultar clientes vistos y `add` para registrar clientes vistos o recurrentes en su conjunto correspondiente.
+- `purchasesByCustomer` usa `has`, `get` y `set` para actualizar un contador por cliente. `returningCustomersMap` recorre ese mapa y devuelve los clientes cuyo contador es mayor que uno.
+
+Con consultas y actualizaciones de costo constante promedio, ambas versiones tienen tiempo O(n). La versión de `Set` realiza un recorrido de las ventas y devuelve los recurrentes. La de `Map` recorre las ventas y después los clientes distintos. Si hay `u` clientes distintos, ambas usan **O(u) de espacio adicional**, hasta **O(n)**. La versión original conserva principalmente el arreglo del resultado, de tamaño O(r) para `r` clientes recurrentes. Las versiones nuevas guardan información de los clientes vistos para evitar volver a buscar sus compras. El `Map` además deja disponible el conteo de compras de cada cliente.
+
+### 6. Probar y medir
+
+Ejecuté `node src/verificar.js`. Las tres versiones devolvieron los mismos clientes después de ordenar los resultados con la muestra del Día 1 y con el mismo historial de 5.000 ventas generadas. El verificador usa `Set.size` para comprobar que el resultado de referencia no contiene identificadores duplicados. También comprobé los casos borde de la tabla y que el mapa guarda dos compras para C01 y tres para C02 en el ejemplo.
+
+Preparé un historial por tamaño con `generateSales` y medí cinco ejecuciones por versión con `console.time` y `console.timeEnd`, tras un calentamiento. La tabla muestra la mediana. La generación y el ordenamiento de resultados quedaron fuera del intervalo medido.
+
+| Ventas | Original | Set | Map |
+|---:|---:|---:|---:|
+| 1.000 | 10,489 ms | 0,285 ms | 0,388 ms |
+| 10.000 | 1.125 ms | 2,989 ms | 1,857 ms |
+| 100.000 | Sin ejecutar | 31,230 ms | 32,656 ms |
+
+De 1.000 a 10.000 ventas, la versión original tardó unas 107 veces más y las comparaciones entre pares pasaron de 499.500 a 49.995.000. El Reto 6 estimó más de dos minutos para la versión original con 100.000 ventas, así que omití esa ejecución.
+
+En las versiones nuevas, multiplicar por diez el tamaño multiplica por diez las visitas a ventas. El `Map` añade un recorrido sobre los clientes distintos, cuyo número no supera el de ventas. Los tiempos medidos varían entre ejecuciones, pero ambas versiones quedaron por debajo de un segundo en las cinco pruebas con 100.000 ventas.
+
